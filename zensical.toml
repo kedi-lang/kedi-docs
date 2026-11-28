@@ -42,6 +42,7 @@ nav = [
       { "Templates and Invokes" = "core-language/templates-and-invokes.md" },
       { "Substitutions and Calls" = "core-language/substitutions-and-calls.md" },
       { "Multimodal Input" = "core-language/multimodal-input.md" },
+      { "Streams" = "core-language/streams.md" },
     ] },
     { "Procedures" = [
       { "Procedures and Closures" = "core-language/procedures.md" },
