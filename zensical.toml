@@ -239,6 +239,7 @@ nav = [
     ] },
     { "Testing an Adapter" = "adapter-development/testing.md" },
     { "JSON-RPC Bridges" = "adapter-development/json-rpc-bridges.md" },
+    { "Publishing Models" = "adapter-development/publishing-models.md" },
   ] },
   { "Testing and Optimization" = [
     "evals-and-optimization/index.md",
