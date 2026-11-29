@@ -267,12 +267,16 @@ class StandaloneCheckoutTests(unittest.TestCase):
 class StaleVersionTests(unittest.TestCase):
     def test_no_stale_versions(self):
         """Pages name the Kedi release they document and the editor stack it installs."""
-        from importlib.metadata import requires, version
+        import json
+        from importlib.metadata import version
+        from urllib.request import urlopen
 
         kedi = version("kedi")
-        grammar = next(
-            spec for spec in requires("kedi") or [] if spec.startswith("tree-sitter-kedi==")
-        )
+        # The editors install the released Kedi, so the grammar pin comes from that release.
+        # The checked-out Kedi may already pin a newer grammar for its next release.
+        with urlopen(f"https://pypi.org/pypi/kedi/{kedi}/json", timeout=30) as response:
+            released = json.load(response)["info"]["requires_dist"] or []
+        grammar = next(spec for spec in released if spec.startswith("tree-sitter-kedi=="))
         self.assertIn(f"Kedi {kedi} on ", _read("tooling/repl.md"))
         terminal_bench = _read("tooling/terminal-bench.md")
         self.assertIn(f"kedi-{kedi}-py3-none-any.whl", terminal_bench)
