@@ -42,6 +42,7 @@ CAPABILITIES = (
     ("Effort", "supports_effort"),
     ("Settings", "supports_settings"),
     ("Code mode", "supports_codemode"),
+    ("Code mode output fields", "supports_codemode_submit_outputs"),
     ("Native approvals", "supports_native_approvals"),
     ("Dynamic native approval handler", "supports_native_approval_handler"),
     ("Foreground subagents", "supports_subagents"),

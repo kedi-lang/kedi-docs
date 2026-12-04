@@ -79,6 +79,12 @@ The SDK approval hook skips the three controls; the nested application call is
 the single approval owner. Kedi closes the local MCP clients and Monty session
 on completion, error, or cancellation.
 
+With `submit_outputs: enabled`, code fills typed captures; see
+[Output Fields From Code](../agentic-engineering/codemode.md#output-fields-from-code).
+When Claude stops with required fields still missing, a Kedi `Stop` hook keeps
+the same session going with a message that names them, at most `output_retries`
+times per call (`ClaudeAdapter(output_retries=1)` is the default).
+
 ## Subagent Lifecycle
 
 Claude supports foreground/background children and native resume using the SDK
