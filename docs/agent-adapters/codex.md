@@ -76,10 +76,13 @@ support to this adapter; Kedi MCP declarations still fail explicitly.
 
 With `submit_outputs: enabled`, code fills typed captures; see
 [Output Fields From Code](../agentic-engineering/codemode.md#output-fields-from-code).
-When a turn ends with required fields still missing, Kedi starts a follow-up turn
-on the same thread that names them, at most `output_retries` times per call
-(`CodexAdapter(output_retries=1)` is the default). The sandbox and its variables
-carry over to that turn, and its usage counts toward the same call.
+After the cell in which `finalize()` returns `True`, Kedi sends the cell's
+result and then ends the turn, so the server's next model request is cut off
+rather than completed. When a turn ends with required fields still missing,
+Kedi starts a follow-up turn on the same thread that names them, at most
+`output_retries` times per call (`CodexAdapter(output_retries=1)` is the
+default). The sandbox and its variables carry over to that turn, and its usage
+counts toward the same call.
 
 ## Structured Output
 

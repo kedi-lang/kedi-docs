@@ -327,14 +327,28 @@ await finalize()
   reason, the field's type, and which fields are accepted and still missing.
 - **Final.** An accepted field stays accepted across `execute_code` calls.
   Resubmitting an equal value changes nothing; a different value raises.
-- **Ending the turn.** `finalize()` returns `True` when every required field
-  is filled. The model's final message is not the result and may be empty.
+- **Ending the run.** `finalize()` returns `True` when every required field
+  is filled, and the run then ends after that cell with no further model
+  request. A model that ends its turn without `finalize()` is done too; its
+  final message is not the result.
   A turn that ends with required fields missing gets a correction that names
   them, in the same conversation and sandbox, within the output retry limit:
   `retries={"output": n}` on Pydantic AI and `output_retries` on LangChain,
   Claude Agent SDK and Codex App Server, `1` by default. After that the call
   fails with `missing outputs: ...`. An optional field never submitted is
   `None`.
+- **Artifacts.** With artifacts enabled, a field can be filled from an
+  artifact the run can see, such as one an earlier turn recorded, without
+  reading it into the sandbox:
+
+  ```python
+  await submit_output_field("rows", artifact="artifact_3")
+  ```
+
+  Kedi reads and validates the artifact itself, so the value enters neither
+  the sandbox nor the prompt, and the history keeps that reference. A nested
+  tool result over the sandbox's [size limits](codemode-sandbox.md#lifecycle-and-limits)
+  still fails in the cell.
 - **Early dependents.** With parallel execution, each field resolves when it
   is accepted, so `[note]` above starts as soon as `lines` is submitted. A call
   that fails after a field was accepted is not rerun.
