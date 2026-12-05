@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -39,7 +40,8 @@ class CodemodeTests(unittest.TestCase):
         self.assertTrue(blocks)
         for block in blocks:
             with self.subTest(block=block.splitlines()[0][:60]):
-                ast.parse(block)
+                # A block inside a list item is indented with it.
+                ast.parse(textwrap.dedent(block))
 
 
 class CliAndEnvTests(unittest.TestCase):
