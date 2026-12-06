@@ -174,7 +174,7 @@ nav = [
   { "Models and Integrations" = [
     "agent-adapters/index.md",
     { "Selection" = [
-      { "Backend Selection" = "agentic-engineering/backend-selection.md" },
+      { "Direct and Agent Mode" = "agentic-engineering/backend-selection.md" },
       { "Models and Reasoning" = "agentic-engineering/models-and-reasoning.md" },
       { "Codex Model Connections" = "agent-adapters/codex-models.md" },
       { "Capability Matrix" = "reference/capability-matrix.md" },
