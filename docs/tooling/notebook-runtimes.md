@@ -18,8 +18,7 @@ signature. Kedi reads its name, docstring and parameters, and each call runs it
 in the runtime where it was defined, with arguments and result as JSON values.
 Module values the call changes, such as a list it appends to, stay changed for
 later cells. The host runtime waits for an `async def` function; the browser
-runtime can only when it supports JSPI, and otherwise the call fails asking
-for a synchronous function.
+runtime cannot, and such a call fails asking for a synchronous function.
 
 ## Browser Python
 
