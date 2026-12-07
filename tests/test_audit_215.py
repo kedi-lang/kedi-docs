@@ -289,7 +289,7 @@ class StaleVersionTests(unittest.TestCase):
         for page in ("tooling/vscode.md", "tooling/zed.md"):
             text = _read(page)
             self.assertIn(f"`kedi=={kedi}`, `{grammar}`", text)
-            self.assertIn("`kedi-debugger==0.1.2`", text)
+            self.assertIn("`kedi-debugger==0.1.3`", text)
 
 
 class BuiltInModulesTests(unittest.TestCase):
