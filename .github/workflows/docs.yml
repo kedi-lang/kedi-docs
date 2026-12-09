@@ -42,14 +42,20 @@ jobs:
               exit 1
             fi
           done
-          published="$(gh api \
+          # What the last deployment validated: the documentation and the Kedi it ran against.
+          deployment="$(gh api \
             'repos/kedi-lang/kedi-docs/contents/deployment.json?ref=gh-pages' \
-            --jq '.content | @base64d | fromjson | .docs' 2>/dev/null || true)"
+            --jq '.content | @base64d' 2>/dev/null || true)"
+          published="$(jq -r '.docs // empty' <<< "$deployment" 2>/dev/null || true)"
+          published_kedi="$(jq -r '.kedi // empty' <<< "$deployment" 2>/dev/null || true)"
           [[ "$published" =~ ^[0-9a-f]{40}$ ]] || published=""
+          [[ "$published_kedi" =~ ^[0-9a-f]{40}$ ]] || published_kedi=""
           deploy=true
-          if [ "$published" = "$docs" ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+          # Stable can change Kedi without moving the gitlink; its examples must then run again.
+          if [ "$published" = "$docs" ] && [ "$published_kedi" = "$kedi" ] &&
+            [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
             deploy=false
-            echo "Documentation revision $docs is already published"
+            echo "Documentation revision $docs is already published against Kedi $kedi"
           elif [ "$docs" != "$GITHUB_SHA" ] && [ "$GITHUB_EVENT_NAME" = push ]; then
             echo "::notice::Kedi stable references $docs, not $GITHUB_SHA yet; publishing $docs. The schedule publishes $GITHUB_SHA once a Kedi stable commit references it."
           fi

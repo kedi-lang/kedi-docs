@@ -29,9 +29,10 @@ class ReviewAdapter(PydanticAdapter):
         self.calls.append(template)
         if kwargs.get("output_schema") is not None:
             return SimpleNamespace(action="Add integration coverage")
-        if "[verification:" in template:
+        # A task's template reaches its child with each field reduced to its name.
+        if "[verification]" in template:
             result = {"verification": "Integration tests"}
-        elif "[issue:" in template:
+        elif "[issue]" in template:
             result = {
                 "issue": "Unverified integration",
                 "recommendation": "Add integration coverage",
