@@ -96,6 +96,7 @@ nav = [
     ] },
     { "Lifecycle" = [
       { "Lifecycle Hooks" = "agentic-engineering/hooks.md" },
+      { "Judges and Guards" = "agentic-engineering/judges-and-guards.md" },
       { "Stream Events" = "agentic-engineering/stream-events.md" },
     ] },
     { "Subagents and Workflows" = [
