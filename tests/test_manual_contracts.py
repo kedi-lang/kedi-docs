@@ -149,7 +149,7 @@ class ManualContractTests(unittest.TestCase):
                 self.assertEqual(
                     adapter.model_calls,
                     [
-                        "openai:gpt-6-luna",
+                        "openai/gpt-6-luna",
                         "typesafe/jev-latest",
                     ],
                 )
@@ -229,7 +229,7 @@ class ManualContractTests(unittest.TestCase):
                 consumer = root / "consumer.kedi"
                 runtime = compile_program(parse_program(examples[3], source_path=str(consumer)))
                 try:
-                    self.assertEqual(runtime.run_main(), "Kedi v0.4.0")
+                    self.assertEqual(runtime.run_main(), "Kedi v0.2.4")
                 finally:
                     asyncio.run(runtime.aclose())
                 self.assertTrue(
