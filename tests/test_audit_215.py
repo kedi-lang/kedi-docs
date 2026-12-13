@@ -268,17 +268,10 @@ class StandaloneCheckoutTests(unittest.TestCase):
 
 class StaleVersionTests(unittest.TestCase):
     def test_no_stale_versions(self):
-        """Pages name the Kedi release they document and the editor stack it installs."""
-        import json
+        """Pages name the Kedi version they document (the installed one)."""
         from importlib.metadata import version
-        from urllib.request import urlopen
 
         kedi = version("kedi")
-        # The editors install the released Kedi, so the grammar pin comes from that release.
-        # The checked-out Kedi may already pin a newer grammar for its next release.
-        with urlopen(f"https://pypi.org/pypi/kedi/{kedi}/json", timeout=30) as response:
-            released = json.load(response)["info"]["requires_dist"] or []
-        grammar = next(spec for spec in released if spec.startswith("tree-sitter-kedi=="))
         self.assertIn(f"Kedi {kedi} on ", _read("tooling/repl.md"))
         terminal_bench = _read("tooling/terminal-bench.md")
         self.assertIn(f"kedi-{kedi}-py3-none-any.whl", terminal_bench)
@@ -286,6 +279,29 @@ class StaleVersionTests(unittest.TestCase):
             terminal_bench.count("-py3-none-any.whl"), terminal_bench.count(f"kedi-{kedi}-py3")
         )
         self.assertNotIn("0.3.0 package", _read("agent-adapters/typesafe.md"))
+
+    def test_editor_pages_pin_the_released_stack(self):
+        """Editor pages pin the stack the editors install from PyPI.
+
+        A release check: a source branch whose Kedi version is not on PyPI yet has no released
+        stack to compare against, so the check waits for the release instead of failing.
+        """
+        import json
+        from importlib.metadata import version
+        from urllib.error import HTTPError
+        from urllib.request import urlopen
+
+        kedi = version("kedi")
+        # The editors install the released Kedi, so the grammar pin comes from that release.
+        # The checked-out Kedi may already pin a newer grammar for its next release.
+        try:
+            with urlopen(f"https://pypi.org/pypi/kedi/{kedi}/json", timeout=30) as response:
+                released = json.load(response)["info"]["requires_dist"] or []
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+            self.skipTest(f"Kedi {kedi} is not on PyPI yet")
+        grammar = next(spec for spec in released if spec.startswith("tree-sitter-kedi=="))
         for page in ("tooling/vscode.md", "tooling/zed.md"):
             text = _read(page)
             self.assertIn(f"`kedi=={kedi}`, `{grammar}`", text)
