@@ -161,18 +161,19 @@ class AdapterSettingsTests(unittest.TestCase):
     def _setting_keys():
         import kedi
 
-        settings = Path(kedi.__file__).resolve().parent / "agent_profile" / "settings.py"
-        tree = ast.parse(settings.read_text(encoding="utf-8"))
+        # directive_values since 0.2.6; agent_profile/settings in 0.2.5.
+        package = Path(kedi.__file__).resolve().parent
         keys = {}
-        for node in ast.walk(tree):
-            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-                name = node.target.id
-                if name.endswith("_SETTING_KEYS") and isinstance(node.value, ast.Call):
-                    keys[name] = sorted(
-                        elt.value
-                        for elt in node.value.args[0].elts
-                        if isinstance(elt, ast.Constant)
-                    )
+        for source in (package / "directive_values.py", package / "agent_profile" / "settings.py"):
+            for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    name = node.target.id
+                    if name.endswith("_SETTING_KEYS") and isinstance(node.value, ast.Call):
+                        keys[name] = sorted(
+                            elt.value
+                            for elt in node.value.args[0].elts
+                            if isinstance(elt, ast.Constant)
+                        )
         return keys
 
     def test_pydantic_ai_settings_complete(self):

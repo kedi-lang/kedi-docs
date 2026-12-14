@@ -1,10 +1,10 @@
 """Generate the adapter model-settings tables from Kedi metadata.
 
-Reads the setting-key sets from ``kedi.agent_profile.settings`` (the
-installed kedi package, or ``.kedi-source`` / ``$KEDI_SOURCE`` in a source
-checkout) and rewrites the tables between the generated markers in the
-Pydantic AI and LangChain adapter pages. Descriptions live here because
-``settings.py`` only declares key names.
+Reads the setting-key sets from ``kedi.directive_values`` (Kedi 0.2.5 kept them in
+``kedi.agent_profile.settings``; both files are read) of the installed kedi package, or
+``.kedi-source`` / ``$KEDI_SOURCE`` in a source checkout, and rewrites the tables between
+the generated markers in the Pydantic AI and LangChain adapter pages. Descriptions live
+here because Kedi only declares key names.
 
 Usage:
     python scripts/sync_adapter_settings.py [--check]
@@ -76,7 +76,11 @@ PAGES = (
 )
 
 
-def _settings_source() -> Path:
+# Where Kedi declares the setting-key sets: directive_values since 0.2.6, settings before.
+KEY_FILES = ("directive_values.py", "agent_profile/settings.py")
+
+
+def _settings_sources() -> list[Path]:
     candidates = []
     try:
         import kedi  # noqa: PLC0415
@@ -88,25 +92,27 @@ def _settings_source() -> Path:
         if base:
             candidates.append(Path(base) / "src" / "kedi")
     for base in candidates:
-        source = base / "agent_profile" / "settings.py"
-        if source.is_file():
-            return source
+        sources = [base / name for name in KEY_FILES if (base / name).is_file()]
+        if sources:
+            return sources
     raise SystemExit(
-        "Cannot find kedi settings.py: install kedi, check out .kedi-source, "
+        "Cannot find the kedi package: install kedi, check out .kedi-source, "
         "or set KEDI_SOURCE to a kedi checkout."
     )
 
 
-def _setting_keys(source: Path) -> dict[str, set[str]]:
-    tree = ast.parse(source.read_text(encoding="utf-8"))
+def _setting_keys(sources: list[Path]) -> dict[str, set[str]]:
     keys: dict[str, set[str]] = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            name = node.target.id
-            if name.endswith("_SETTING_KEYS") and isinstance(node.value, ast.Call):
-                keys[name] = {
-                    elt.value for elt in node.value.args[0].elts if isinstance(elt, ast.Constant)
-                }
+    for source in sources:
+        for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                name = node.target.id
+                if name.endswith("_SETTING_KEYS") and isinstance(node.value, ast.Call):
+                    keys[name] = {
+                        elt.value
+                        for elt in node.value.args[0].elts
+                        if isinstance(elt, ast.Constant)
+                    }
     return keys
 
 
@@ -139,7 +145,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="fail when a table is stale")
     args = parser.parse_args()
 
-    keys = _setting_keys(_settings_source())
+    keys = _setting_keys(_settings_sources())
     runtime = keys["KEDI_RUNTIME_SETTING_KEYS"]
     stale: list[str] = []
     for relative, name in PAGES:
