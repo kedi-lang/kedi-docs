@@ -1,6 +1,6 @@
 # Kedi Programming Language
 
-The Kedi documentation site is built with Zensical.
+The official Kedi documentation site is built with Zensical.
 
 ## Develop
 
