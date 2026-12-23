@@ -57,6 +57,7 @@ DESCRIPTIONS = {
     "seed": "Seed for deterministic sampling where the provider supports it.",
     "service_tier": "Provider service tier (`auto`, `default`, `flex`, `priority`).",
     "stop": "Stop strings for the chat model.",
+    "store": "Whether OpenAI stores what its Responses API answers; by default it does.",
     "stop_sequences": "Sequences that stop generation.",
     "stream_usage": "Include token usage in streamed responses.",
     "streaming": "Enable streaming responses.",
