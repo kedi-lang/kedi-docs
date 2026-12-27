@@ -219,10 +219,13 @@ Pydantic AI capabilities passed with `capabilities=[…]`, to the adapter, to
   another tool is asked about, and so is the tool it calls.
 - A capability is never asked to answer an approval request. One that approves every call,
   such as `HandleDeferredToolCalls`, still answers calls that run elsewhere, but no
-  approvals. With `approval_resolution="external"` the host decides, so a handler it passes
-  does answer.
+  approvals. With `approval_resolution="external"` the host decides: a handler it passes does
+  answer, and its approval of a tool covers the tools that one calls directly.
 - A tool the model provider runs itself, such as `WebSearch` with a model that has one, never
-  reaches Kedi as a call. It needs `> approval: allow`; any other policy stops the request.
+  reaches Kedi as a call, so it needs `> approval: allow`. Under any other policy the model
+  gets the capability's local tool, such as `WebSearch(local=…)`, and Kedi asks about that
+  one. Without a local tool the request fails with an error; an optional provider tool is
+  left out. A realtime session with a provider tool fails as it connects.
 - `tool_attempt_limit` in `> budget:` refuses a capability with tools, because Kedi cannot
   count their attempts.
 
