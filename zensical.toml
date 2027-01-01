@@ -123,6 +123,7 @@ nav = [
       { "Execution and Dataflow" = "runtime/execution-and-dataflow.md" },
       { "Concurrency" = "runtime/concurrency.md" },
       { "Run Budgets" = "runtime/run-budgets.md" },
+      { "Durable Runs" = "runtime/durable-runs.md" },
       { "Incremental Execution" = "runtime/interactive-execution.md" },
     ] },
     { "Context Management" = [
